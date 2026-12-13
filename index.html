@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#54bdfc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="巴士快跑，晴湾环线开赛！换道吃道具，抢先到站载客，赚金币换新车。">
+<title>巴士快跑 · BUS DASH</title>
+<link rel="icon" href="art/icon.svg">
+<link rel="preload" href="art/title.webp" as="image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="loading">
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="coin" viewBox="0 0 48 48">
+  <ellipse cx="24" cy="26" rx="20" ry="20" fill="#cb6200" stroke="#843c13" stroke-width="2"/>
+  <circle cx="24" cy="22" r="20" fill="#ffd625" stroke="#fff598" stroke-width="3"/>
+  <circle cx="24" cy="22" r="15" fill="#ffab09" stroke="#ed8100" stroke-width="2"/>
+  <path fill="#fff072" d="m24 9 4 8 9 1-6.5 7 1.4 9-8-4.2-8 4.2 1.4-9-6.5-7 9-1Z"/>
+</symbol>
+<symbol id="sound" viewBox="0 0 32 32"><path d="M4 12h5l8-7v22l-8-7H4z" fill="currentColor"/><path d="M21 11q4 5 0 10m4-14q8 9 0 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="mute" viewBox="0 0 32 32"><path d="M3 12h5l8-7v22l-8-7H3z" fill="currentColor"/><path d="m21 12 8 8m0-8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="help" viewBox="0 0 32 32"><path d="M9 11a7 6.6 0 1 1 11 5c-3 2-4 2-4 5" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="16" cy="27" r="2.6" fill="currentColor"/></symbol>
+<symbol id="go" viewBox="0 0 32 32"><path d="M1 6h8l8 10-8 10H1l8-10zm13 0h8l8 10-8 10h-8l8-10z" fill="currentColor"/></symbol>
+<symbol id="dir" viewBox="0 0 32 32"><path d="M19 4 7 16l12 12" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="pause" viewBox="0 0 32 32"><rect x="7" y="5" width="7" height="22" rx="2" fill="currentColor"/><rect x="18" y="5" width="7" height="22" rx="2" fill="currentColor"/></symbol>
+<symbol id="back" viewBox="0 0 32 32"><path d="M14 7 4 16l10 9M5 16h22" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="person" viewBox="0 0 32 32"><circle cx="16" cy="10" r="7" fill="currentColor"/><path d="M4 29q0-12 12-12t12 12Z" fill="currentColor"/></symbol>
+<symbol id="bell" viewBox="0 0 32 32"><path d="M3 23c0-3 4-3 4-10a9 9 0 0 1 18 0c0 7 4 7 4 10zM11 25h10a5 5 0 0 1-10 0M14 2a2 2 0 0 1 4 0v5h-4" fill="currentColor"/></symbol>
+<symbol id="pin" viewBox="0 0 32 32"><path fill="currentColor" fill-rule="evenodd" d="M16 31S4 19 4 13a12 12 0 0 1 24 0c0 6-12 18-12 18Zm0-13a5 5 0 1 0 0-10 5 5 0 1 0 0 10"/></symbol>
+<symbol id="bus" viewBox="0 0 48 48"><path d="M8 19V9h32v10" fill="#fffcdd"/><rect x="3" y="18" width="42" height="9" rx="2" fill="#0f3c77"/><rect x="10" y="29" width="7" height="15" rx="3" fill="#183564"/><rect x="31" y="29" width="7" height="15" rx="3" fill="#183564"/><rect x="7" y="5" width="34" height="34" rx="7" fill="#ffba21" stroke="#0c4184" stroke-width="2.6"/><rect x="11" y="13" width="26" height="13" rx="2" fill="#204877"/><path d="M13 15h14l-7 9h-7zm17 0h5l-7 9h-5" fill="#71dafe"/><rect x="18" y="8" width="12" height="3" rx="1.5" fill="#17365b"/><circle cx="15" cy="32" r="3" fill="white"/><circle cx="33" cy="32" r="3" fill="white"/></symbol>
+</svg>
+<main id="app">
+<canvas id="scene" aria-label="晴湾环线三维公交赛道"></canvas>
+<div id="shade"></div>
+<div id="money" class="wallet"><svg><use href="#coin"/></svg><b id="balance">0</b></div>
+<div id="top"><button id="audio" aria-label="关闭声音" class="round"><svg><use href="#sound"/></svg></button><button id="guide" aria-label="玩法说明" class="round"><svg><use href="#help"/></svg></button></div>
+
+<section id="home">
+<h1><img id="logo" src="art/title.webp" alt="巴士快跑 BUS DASH"></h1>
+<div class="launchPad">
+  <div class="routeName"><svg><use href="#pin"/></svg>晴湾环线<i></i>全程 7 站</div>
+  <div class="launchRow"><button id="toGarage" class="blue"><svg><use href="#bus"/></svg>车库</button>
+  <button id="start" class="yellow">开始发车<svg><use href="#go"/></svg></button></div>
+</div>
+</section>
+<section id="garage">
+<button id="leave" class="round" aria-label="返回"><svg><use href="#back"/></svg></button>
+<div class="garageTitle"><small>巴士车库</small><strong id="skinName"></strong></div>
+<button id="prev" class="round" aria-label="上一款"><svg><use href="#dir"/></svg></button>
+<button id="next" class="round" aria-label="下一款"><svg class="flip"><use href="#dir"/></svg></button>
+<div class="garagePanel"><div id="swatches"></div><button id="equip" class="yellow"></button><div id="shopTip"></div></div>
+</section>
+
+<section id="hud">
+<div class="gTop">
+  <div class="rank"><b id="rank">3</b><i>/3</i></div>
+  <div id="rider"><svg><use href="#person"/></svg><b id="onboard">1</b></div>
+  <div id="fare" class="wallet"><svg><use href="#coin"/></svg><b id="value">0</b></div>
+  <button class="round" id="pauseBtn" aria-label="暂停"><svg><use href="#pause"/></svg></button>
+</div>
+<div id="line"></div>
+<div id="station">
+  <div id="nameRow"><svg><use href="#pin"/></svg><b id="stationName"></b><strong id="dist"></strong></div>
+  <div id="passengerInfo"></div>
+</div>
+<div id="signal"></div>
+<div id="toast"></div>
+<div id="talk" role="status"></div>
+<div id="speed"><b id="km">0</b><i>km/h</i></div>
+<div id="drive">
+  <div class="directions"><button id="left" class="steer" aria-label="左换道"><svg><use href="#dir"/></svg></button>
+  <button id="right" class="steer" aria-label="右换道"><svg class="flip"><use href="#dir"/></svg></button></div>
+  <button id="stop" class="yellow"><svg><use href="#bell"/></svg><span>停靠</span></button>
+</div>
+<div id="coach"></div>
+</section>
+<canvas id="fx"></canvas>
+<div id="goWord"></div>
+<section id="modal">
+<div class="card" id="instructions">
+  <h2>乘车指南</h2>
+  <div class="notes">
+    <p><b>左右换道</b>巴士自动前进，滑动路面或点箭头换道。红灯自动停，绿灯自动走。</p>
+    <p><b>点按停靠</b>提前预约下一站，先到先载客。没人上下车时可以直接开过。</p>
+    <p><b>到站收钱</b>每送达 1 人赚 8 金币，漏停不收车费。终点自动停车，名次越高奖励越多。</p>
+  </div>
+  <div class="powerups">
+    <div><i class="power nitro"><svg><use href="#go"/></svg></i>加速</div>
+    <div><i class="power bomb"></i>炸对手</div>
+    <div><i class="power swirl">◎</i>打转</div>
+    <div><svg><use href="#coin"/></svg>金币</div>
+  </div>
+  <div class="keys">电脑操作　← → 换道　空格 停靠　P 暂停</div>
+  <button id="closeGuide" class="yellow">知道了</button>
+</div>
+<div class="card" id="paused">
+  <h2>中场休息</h2><p>晴湾环线 · 比赛暂停</p>
+  <button id="resume" class="yellow">继续驾驶</button>
+  <button id="retry" class="blue">重新发车</button>
+  <button id="exit" class="plain">返回首页</button>
+</div>
+<div class="card" id="result">
+  <div class="finishLine"></div>
+  <h2 id="place"></h2><div id="record"></div>
+  <div class="stat"><span>送达乘客</span><b id="people"></b></div>
+  <div class="stat"><span>漏停站数</span><b id="missed"></b></div>
+  <div class="stat"><span>名次奖励</span><b id="bonus"></b></div>
+  <div class="total"><span>本局获得</span><svg><use href="#coin"/></svg><b id="sum"></b></div>
+  <button id="again" class="yellow">再跑一趟</button>
+  <div class="links"><button class="plain" id="endShop">去车库</button><button class="plain" id="endHome">回首页</button></div>
+</div>
+</section>
+<div id="loading"><svg><use href="#bus"/></svg><span>准备发车…</span></div>
+</main>
+<script src="game.js" defer></script>
+</body></html>
