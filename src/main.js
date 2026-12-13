@@ -1,5 +1,5 @@
 import {Scene} from './scene.js';
-import {skins,step,newRace,signal,info,changeLane,reserve,route,clamp} from './race.js';
+import {skins,step,newRace,signal,info,changeLane,route,clamp} from './race.js';
 import {unlock,sound,engine} from './sound.js';
 
 const $=id=>document.getElementById(id);
@@ -28,7 +28,7 @@ let toastTime=0,talkTime=0,called=-1,lamp='',carry=0;
 let particles=[],prevFrame=0,frameCount=0,slow=0;
 let lost=world.renderer.getContext().isContextLost();
 function mode(s){
-  view=s;
+  drag=null;view=s;
   if(!lost)document.body.dataset.view=s;
   if(view!=='run')engine(0,false);
   if(s!=='launch')put('goWord','');
@@ -126,17 +126,6 @@ function lane(dir){
   changeLane(r,dir);
   if(old!==b.lane)sound('tap');
 }
-function stop(){
-  if(view!=='run')return;
-  const f=info(r);
-  if(!f||f.last||r.p.wait)return;
-  if(!f.need&&!r.p.booked){toast('本站无人上下车，直接通过');return}
-  const before=r.p.booked;
-  reserve(r);
-  if(before===r.p.booked)return;
-  sound(r.p.booked?'book':'tap');
-  toast(r.p.booked?'已预约 · '+f.s.name:'取消停靠',1);
-}
 click('audio',()=>{
   profile.sound=!profile.sound;unlock(profile.sound);audioIcon();save();sound('tap');
 });
@@ -145,31 +134,36 @@ click('start',()=>launch());click('pauseBtn',pause);click('resume',resume);
 click('retry',()=>launch(true));click('exit',home);click('again',()=>launch(true));
 click('endShop',openGarage);click('endHome',home);click('toGarage',openGarage);
 click('leave',home);click('next',()=>browse(1));click('prev',()=>browse(-1));click('equip',buy);
-for(const [id,fn] of [['left',()=>lane(-1)],['right',()=>lane(1)],['stop',stop]]){
-  $(id).onpointerdown=e=>{e.preventDefault();fn()};
-  $(id).onclick=e=>{if(e.detail===0)fn()};
-}
 canvas.onpointerdown=e=>{
-  if(view!=='run'&&view!=='garage')return;
-  drag={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId);
+  if((view!=='run'&&view!=='garage')||!e.isPrimary||e.button!==0)return;
+  drag={x:e.clientX,y:e.clientY,id:e.pointerId};
+  canvas.setPointerCapture(e.pointerId);
 };
-canvas.onpointermove=e=>{
+function swipe(e){
   if(drag?.id!==e.pointerId)return;
-  const dx=e.clientX-drag.x;
-  if(view==='garage'){angle=clamp(angle-dx*.009,1.13,2.66);drag.x=e.clientX}
-  if(view==='run'&&Math.abs(dx)>Math.max(32,innerWidth*.078)&&Math.abs(dx)>Math.abs(e.clientY-drag.y)){
-    lane(Math.sign(dx));drag.x=e.clientX;drag.y=e.clientY;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(view==='garage'){
+    angle=clamp(angle-dx*.009,1.13,2.66);
+    drag.x=e.clientX;
+    return;
   }
-};
-canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
+  const threshold=clamp(canvas.clientWidth*.06,20,34);
+  if(Math.max(Math.abs(dx),Math.abs(dy))<threshold)return;
+  // Consume the gesture once, even on a long swipe or a change of direction.
+  drag=null;
+  if(Math.abs(dx)>Math.abs(dy))lane(Math.sign(dx));
+}
+function release(e){if(drag?.id===e.pointerId)drag=null}
+canvas.onpointermove=swipe;
+canvas.onpointerup=e=>{swipe(e);release(e)};
+canvas.onpointercancel=canvas.onlostpointercapture=release;
 window.addEventListener('keydown',e=>{
   if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
   const k=e.code;
   if(k==='ArrowLeft'||k==='KeyA')lane(-1);
   else if(k==='ArrowRight'||k==='KeyD')lane(1);
   else if(k==='Space'||k==='Enter'){
-    if(view==='run')stop();
-    else if(view==='home')$('start').click();
+    if(view==='home')$('start').click();
     else if(view==='result')$('again').click();
     else if(view==='pause')$('resume').click();
     else if(view==='help')$('closeGuide').click();
@@ -232,11 +226,13 @@ function hud(dt){
   const frac=b.d/route[route.length-1][1]*100+'%',line=$('line');
   line.firstChild.style.width=frac;line.lastChild.style.left=frac;
   for(let i=0;i<route.length;i++)line.children[i+1].classList.toggle('done',b.stop>i);
-  let label='停靠',coach='';
+  let coach='';
+  $('lanes').dataset.lane=String(b.lane);
   if(b.wait||!f){
     const s=r.stops[b.stop-1];
     put('stationName',s?.name||'晴湾总站');put('dist',b.finished?'终点':'停靠中');
-    put('passengerInfo','下车 '+world.off+' 人　上车 '+world.up+' 人');label='已停靠';
+    put('passengerInfo','下车 '+world.off+' 人　上车 '+world.up+' 人');
+    $('passengerInfo').classList.remove('alert');
   }else{
     put('stationName',f.s.name);put('dist',Math.max(1,Math.ceil(f.d))+' m');
     const msg=f.need?(f.off?f.off+' 人要下车':'无人下车')+'　'+(f.s.n?f.s.n+' 人候车':'无人候车'):'无人上下车 · 可直接通过';
@@ -245,19 +241,15 @@ function hud(dt){
     if(f.d<109&&called!==b.stop&&f.off){
       called=b.stop;talk(f.last?'终点到啦！':'下一站，我要下车！',1.85);sound('book');
     }
-    if(f.last)label='终点自停';
-    else if(b.booked)label='已预约';
-    else if(!f.need)label='可通过';
-    if(!profile.games&&b.stop===0&&!b.booked){
-      if(r.time<3.8)coach='左右滑动换道，收集金币';
-      else if(f.d<107)coach='点右下角停靠，接送乘客';
-    }
+    if(r.time<3.3)coach='左右滑动，每次换一条车道';
+    else if(f.d<117){
+      if(f.last)coach='终点自动停靠';
+      else if(!f.need)coach='空站直接通过';
+      else if(b.lane===1)coach='已在右道 · 到站自动停靠';
+      else coach=b.lane===0?'右滑到最右道停靠':'向右滑两次，靠站接送';
+    }else if(!b.stop)coach='最右道自动停靠，其他车道通过';
   }
-  const ctl=$('stop');
-  ctl.disabled=!!(b.wait||!f||f.last);
-  ctl.classList.toggle('booked',b.booked);
-  ctl.classList.toggle('urgent',!!(f&&!b.wait&&!f.last&&f.d<112&&f.need&&!b.booked));
-  ctl.lastElementChild.textContent=label;
+  $('coach').classList.toggle('prompt',!!(f&&f.need&&!f.last&&!b.wait&&f.d<117&&b.lane!==1));
   put('coach',coach);show('speed',!coach);
   const l=r.lights[b.light];
   if(l&&l.d-b.d<92&&l.d>b.d-.25){

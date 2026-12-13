@@ -21,7 +21,7 @@ export const signal=(light,time)=>{
 };
 export function bus(id,skin,lane,d){
   return {id,skin,lane,x:lane*LANE,d,v:0,stop:0,light:0,wait:0,boost:0,spin:0,stun:0,
-    on:[],booked:false,finished:false,turn:0,braking:false,door:0,rank:0};
+    on:[],finished:false,turn:0,braking:false,door:0,rank:0};
 }
 export function newRace(skin=0,random=Math.random){
   const p=bus(0,skin,1,0);
@@ -52,27 +52,26 @@ export function info(r){
   const off=p.on.filter(k=>k===p.stop).length;
   return {s,off,d:s.d-p.d,last:p.stop===r.stops.length-1,need:!!(off+s.n)};
 }
+// Lane choice is the player's only driving input. Re-evaluate as queues change.
+export function willStop(b,s){
+  return b.stop===route.length-1 ||
+    ((b.id!==0||b.lane===1)&&(s.n>0||b.on.includes(b.stop)));
+}
 export function changeLane(r,dir){
   const b=r.p;
-  if(b.spin||b.stun||b.finished||b.wait||(b.booked&&info(r)?.d<55))return;
-  b.lane=clamp(b.lane+dir,-1,1);
-}
-export function reserve(r){
-  const b=r.p,f=info(r);
-  if(!f||b.finished||f.last||b.wait||f.d<0)return;
-  if(b.booked&&f.d<15)return;
-  b.booked=!b.booked;
+  if(b.spin||b.stun||b.finished||b.wait)return;
+  if(b.stop===route.length-1&&r.stops[b.stop].d-b.d<55)return;
+  b.lane=clamp(b.lane+Math.sign(dir),-1,1);
 }
 function give(r,n){
   r.coins+=n;
   r.events.push({type:'earn',n});
 }
 function arrive(r,b,s){
+  const serve=willStop(b,s);
   const k=b.stop++,last=k===route.length-1;
   const down=b.on.filter(x=>x===k).length;
   const up=s.n;
-  const serve=last||(b.id?!!(down+up):b.booked);
-  b.booked=false;
   b.on=b.on.filter(x=>x!==k);
   if(!serve){
     if(b.id===0&&(down||up)){
@@ -97,7 +96,6 @@ function arrive(r,b,s){
       r.events.push({type:'station',up,down,k});
     }else if(up&&r.p.stop===k){
       r.events.push({type:'taken',id:b.id,k});
-      if(!r.p.on.includes(k))r.p.booked=false;
     }
   }
   if(last){
@@ -120,8 +118,8 @@ function move(r,b,dt){
     return;
   }
   const k=b.stop,s=r.stops[k],dist=s.d-b.d;
-  const mustStop=k===route.length-1||(user?b.booked:s.n>0||b.on.includes(k));
-  if(user&&mustStop&&dist<55)b.lane=1;
+  const mustStop=willStop(b,s);
+  if(user&&k===route.length-1&&dist<55)b.lane=1;
   let speed=user?(b.boost?34:20.5):b.pace[k];
   let until=mustStop?dist:Infinity;
   const light=r.lights[b.light];
@@ -141,6 +139,8 @@ function move(r,b,dt){
   }
   const dx=(b.lane*LANE-b.x)*(1-Math.exp(-dt*(user?8:4)));
   b.x+=dx;
+  // Allow a last-moment swipe to finish pulling in before the doors open.
+  if(user&&mustStop&&dist<1&&Math.abs(b.x-LANE)>.16)speed=0;
   b.turn=mix(b.turn,clamp(dx/dt*0.009,-0.14,0.14),1-Math.exp(-dt*11));
   b.v=Math.min(speed,b.v+dt*(b.boost?22:12));
   const old=b.d;

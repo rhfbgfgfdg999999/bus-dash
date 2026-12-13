@@ -11,7 +11,7 @@
 <title>巴士快跑 · BUS DASH</title>
 <link rel="icon" href="art/icon.svg">
 <link rel="preload" href="art/title.webp" as="image">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=swipe1">
 </head>
 <body data-view="loading">
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -29,7 +29,6 @@
 <symbol id="pause" viewBox="0 0 32 32"><rect x="7" y="5" width="7" height="22" rx="2" fill="currentColor"/><rect x="18" y="5" width="7" height="22" rx="2" fill="currentColor"/></symbol>
 <symbol id="back" viewBox="0 0 32 32"><path d="M14 7 4 16l10 9M5 16h22" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="person" viewBox="0 0 32 32"><circle cx="16" cy="10" r="7" fill="currentColor"/><path d="M4 29q0-12 12-12t12 12Z" fill="currentColor"/></symbol>
-<symbol id="bell" viewBox="0 0 32 32"><path d="M3 23c0-3 4-3 4-10a9 9 0 0 1 18 0c0 7 4 7 4 10zM11 25h10a5 5 0 0 1-10 0M14 2a2 2 0 0 1 4 0v5h-4" fill="currentColor"/></symbol>
 <symbol id="pin" viewBox="0 0 32 32"><path fill="currentColor" fill-rule="evenodd" d="M16 31S4 19 4 13a12 12 0 0 1 24 0c0 6-12 18-12 18Zm0-13a5 5 0 1 0 0-10 5 5 0 1 0 0 10"/></symbol>
 <symbol id="bus" viewBox="0 0 48 48"><path d="M8 19V9h32v10" fill="#fffcdd"/><rect x="3" y="18" width="42" height="9" rx="2" fill="#0f3c77"/><rect x="10" y="29" width="7" height="15" rx="3" fill="#183564"/><rect x="31" y="29" width="7" height="15" rx="3" fill="#183564"/><rect x="7" y="5" width="34" height="34" rx="7" fill="#ffba21" stroke="#0c4184" stroke-width="2.6"/><rect x="11" y="13" width="26" height="13" rx="2" fill="#204877"/><path d="M13 15h14l-7 9h-7zm17 0h5l-7 9h-5" fill="#71dafe"/><rect x="18" y="8" width="12" height="3" rx="1.5" fill="#17365b"/><circle cx="15" cy="32" r="3" fill="white"/><circle cx="33" cy="32" r="3" fill="white"/></symbol>
 </svg>
@@ -71,11 +70,7 @@
 <div id="toast"></div>
 <div id="talk" role="status"></div>
 <div id="speed"><b id="km">0</b><i>km/h</i></div>
-<div id="drive">
-  <div class="directions"><button id="left" class="steer" aria-label="左换道"><svg><use href="#dir"/></svg></button>
-  <button id="right" class="steer" aria-label="右换道"><svg class="flip"><use href="#dir"/></svg></button></div>
-  <button id="stop" class="yellow"><svg><use href="#bell"/></svg><span>停靠</span></button>
-</div>
+<div id="lanes" aria-hidden="true" data-lane="1"><i></i><i></i><i></i></div>
 <div id="coach"></div>
 </section>
 <canvas id="fx"></canvas>
@@ -84,8 +79,8 @@
 <div class="card" id="instructions">
   <h2>乘车指南</h2>
   <div class="notes">
-    <p><b>左右换道</b>巴士自动前进，滑动路面或点箭头换道。红灯自动停，绿灯自动走。</p>
-    <p><b>点按停靠</b>提前预约下一站，先到先载客。没人上下车时可以直接开过。</p>
+    <p><b>左右换道</b>在屏幕上左滑或右滑，每次换一条车道。巴士自动前进，红灯自动停。</p>
+    <p><b>靠右停站</b>到站时在最右道就会自动接送乘客，先到先载客。走中道或左道可跳站，空站直接通过。</p>
     <p><b>到站收钱</b>每送达 1 人赚 8 金币，漏停不收车费。终点自动停车，名次越高奖励越多。</p>
   </div>
   <div class="powerups">
@@ -94,7 +89,7 @@
     <div><i class="power swirl">◎</i>打转</div>
     <div><svg><use href="#coin"/></svg>金币</div>
   </div>
-  <div class="keys">电脑操作　← → 换道　空格 停靠　P 暂停</div>
+  <div class="keys">电脑可左右拖动鼠标或用方向键换道，P 暂停</div>
   <button id="closeGuide" class="yellow">知道了</button>
 </div>
 <div class="card" id="paused">
@@ -116,5 +111,5 @@
 </section>
 <div id="loading"><svg><use href="#bus"/></svg><span>准备发车…</span></div>
 </main>
-<script src="game.js" defer></script>
+<script src="game.js?v=swipe1" defer></script>
 </body></html>

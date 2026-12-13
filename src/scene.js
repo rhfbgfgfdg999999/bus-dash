@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {PI,TAU,group,vehicle,passenger,walk,sign,shadow} from './models.js';
-import {LANE,route,signal,mix,smooth,clamp} from './race.js';
+import {LANE,route,willStop,signal,mix,smooth,clamp} from './race.js';
 import {goalGate,block,platform,lightModel,pickup,seaside,skyMap} from './world.js';
 
 export class Scene {
@@ -73,7 +73,7 @@ export class Scene {
     const theta=mix(startAngle,0,fly);
     const radius=mix(startRadius,14.54,fly)-Math.sin(PI*fly)*4.4;
     const dock=r.stops.find(st=>Math.abs(st.d-d)<32);
-    const near=dock&&p.x>2&&(p.booked||p.wait||p.stop===route.length-1);
+    const near=dock&&p.x>2&&(p.wait||p.finished||(dock===r.stops[p.stop]&&willStop(p,dock)));
     const targetPan=near?2.53*smooth((32-Math.abs(dock.d-d))/27):0;
     if(!fly)this.pan=0;
     this.pan=mix(this.pan,targetPan,1-Math.exp(-dt*(near?4.3:2.5)));

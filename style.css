@@ -39,13 +39,13 @@ h1{position:absolute;top:calc(var(--top) + 8%);height:28%;width:100%;display:fle
 .routeName{display:inline-flex;gap:6px;align-items:center;justify-content:center;color:white;text-shadow:0 2px 1px #052560;font-size:15px;letter-spacing:1px;background:#112f65cf;border:1.5px solid #fff8;height:33px;padding:0 17px 0 11px;border-radius:35px;margin:0 0 16px}
 .routeName svg{color:#ffe239;font-size:21px}
 .routeName i{background:#addbff;opacity:.8;width:2px;height:12px;margin:0 4px}
-.launchRow,.links,.directions{display:flex;align-items:stretch;justify-content:center;gap:14px}
-.yellow,.blue,.steer{border:3px solid var(--rim);border-radius:21px;overflow:hidden;height:68px;min-height:45px;letter-spacing:1px}
+.launchRow,.links{display:flex;align-items:stretch;justify-content:center;gap:14px}
+.yellow,.blue{border:3px solid var(--rim);border-radius:21px;overflow:hidden;height:68px;min-height:45px;letter-spacing:1px}
 .yellow{background:linear-gradient(#fffa89 0%,#ffdd26 47%,#ffbf0b 54%,#ffae12);color:#723310;box-shadow:inset 0 3px #fffcc3,inset 0 -4px #f68a08,0 4px #bc5000,0 7px var(--rim),0 12px 12px #05235a4a;text-shadow:0 2px 0 #fff282;-webkit-text-stroke:.5px}
 .yellow::before,.blue::before{content:"";position:absolute;top:6px;left:9px;width:16%;height:4px;border-radius:20px;background:#fffc}
 .yellow::after{content:"";position:absolute;top:-20%;bottom:-20%;width:24px;left:-60%;background:#ffffff57;transform:skewX(-24deg);animation:shine 4s infinite}
 @keyframes shine{0%,60%{left:-35%}85%,100%{left:125%}}
-.blue,.steer{background:linear-gradient(#5ee8ff,#159eff 49%,#117cfa 51%,#3060e4);color:white;text-shadow:0 2px #083081;box-shadow:inset 0 3px #b2fcff,inset 0 -4px #1653c6,0 4px #123f92,0 7px var(--rim),0 12px 12px #05235a45}
+.blue{background:linear-gradient(#5ee8ff,#159eff 49%,#117cfa 51%,#3060e4);color:white;text-shadow:0 2px #083081;box-shadow:inset 0 3px #b2fcff,inset 0 -4px #1653c6,0 4px #123f92,0 7px var(--rim),0 12px 12px #05235a45}
 #start{flex:1;font-size:clamp(24px,7vw,31px);gap:7px}
 #start svg{font-size:1.07em;filter:drop-shadow(0 2px #fff073)}
 #toGarage{width:24%;flex-direction:column;gap:0;font-size:15px}
@@ -64,7 +64,7 @@ h1{position:absolute;top:calc(var(--top) + 8%);height:28%;width:100%;display:fle
 #equip{height:57px;width:77%;font-size:21px;gap:5px}
 #equip svg{font-size:30px}
 #shopTip{height:24px;font-size:14px;text-shadow:0 1px 3px #002360;color:white;margin-top:14px}
-.gTop,#line,#station,#signal,#toast,#drive,#speed,#coach,#goWord,#talk{position:absolute;display:flex;top:var(--top);left:50%;transform:translateX(-50%);align-items:center;justify-content:center}
+.gTop,#line,#station,#signal,#toast,#lanes,#speed,#coach,#goWord,#talk{position:absolute;display:flex;top:var(--top);left:50%;transform:translateX(-50%);align-items:center;justify-content:center}
 .gTop{width:min(93%,640px);justify-content:space-between;height:42px;gap:9px}
 .rank{display:flex;align-items:baseline;gap:4px;color:white;font:bold italic 20px Arial,sans-serif;text-shadow:0 3px 0 #072753,2px 0 #092f6c,-2px 0 #092f6c,0 -2px #092f6c}
 .rank b{color:#ffe035;font-size:39px;-webkit-text-stroke:1px var(--rim)}
@@ -92,18 +92,13 @@ h1{position:absolute;top:calc(var(--top) + 8%);height:28%;width:100%;display:fle
 #talk{top:42%;font-size:16px;color:#173463;border:3px solid #12336c;border-radius:27px;line-height:1.25;white-space:nowrap;background:#fffef7;padding:10px 14px;box-shadow:0 4px 0 #0e2a594a}
 #talk:after{content:"";position:absolute;bottom:-10px;width:13px;height:13px;transform:rotate(45deg);border-bottom:3px solid #12336c;border-right:3px solid #12336c;background:#fffef7}
 #talk:empty,#toast:empty,#signal:empty,#coach:empty{display:none}
-#speed{top:auto;bottom:calc(var(--bottom) + 86px);color:white;font:bold italic 14px Arial;gap:4px;align-items:baseline;text-shadow:0 2px 2px #03234e,0 0 5px #123f80}
+#speed{top:auto;bottom:calc(var(--bottom) + 26px);color:white;font:bold italic 14px Arial;gap:4px;align-items:baseline;text-shadow:0 2px 2px #03234e,0 0 5px #123f80}
 #km{font-size:29px}
-#drive{top:auto;bottom:calc(var(--bottom) + 9px);width:min(93%,730px);justify-content:space-between}
-.directions{gap:10px}
-.steer{width:clamp(58px,18vw,87px);height:65px;font-size:34px;box-shadow:inset 0 3px #b2fcff,inset 0 -4px #1653c6,0 4px #123f92,0 7px var(--rim);border-radius:22px}
-.steer svg{filter:drop-shadow(0 3px #1046ac)}
-#stop{font-size:clamp(18px,5.4vw,25px);width:clamp(119px,37vw,169px);gap:4px;height:65px}
-#stop svg{font-size:1.14em}
-#stop.booked,#stop:disabled{background:linear-gradient(#94fff5,#16e7b3 55%,#02b89b);box-shadow:inset 0 -5px #00a595,0 6px #074665;color:#10455d;text-shadow:0 1px white}
-#stop.urgent{animation:pulse .77s infinite alternate}
-@keyframes pulse{to{filter:drop-shadow(0 0 11px #fff600) brightness(1.16)}}
-#coach{top:auto;bottom:calc(var(--bottom) + 85px);font-size:14px}
+#lanes{top:auto;bottom:calc(var(--bottom) + 6px);gap:6px}
+#lanes i{width:26px;height:5px;border-radius:5px;background:#ffffff6b;box-shadow:0 1px 3px #042456aa}
+#lanes[data-lane="-1"] i:first-child,#lanes[data-lane="0"] i:nth-child(2),#lanes[data-lane="1"] i:last-child{background:#ffde32;box-shadow:0 0 0 1px #fffbce,0 1px 4px #032661}
+#coach{top:auto;bottom:calc(var(--bottom) + 25px);font-size:14px}
+#coach.prompt{background:#ffdb48;color:#522a08;text-shadow:none;border-color:#fff7bd}
 #goWord{top:39%;font-size:clamp(39px,12vw,75px);color:#ffe700;letter-spacing:2px;white-space:nowrap;-webkit-text-stroke:2px #142e6a;text-shadow:0 4px #12336a,0 7px 12px #15376b80;font-style:italic;pointer-events:none}
 #modal,#loading{position:absolute;inset:0;z-index:5;align-items:center;justify-content:center;background:#0929529c;backdrop-filter:blur(5px);pointer-events:auto}
 #loading{background:#68caff;color:white;font-size:20px;gap:8px;text-shadow:0 2px #1261bf}
@@ -136,8 +131,7 @@ h1{position:absolute;top:calc(var(--top) + 8%);height:28%;width:100%;display:fle
   :root{--top:max(env(safe-area-inset-top),8px);--bottom:max(env(safe-area-inset-bottom),10px)}
   h1{top:calc(var(--top) + 8.4%);height:26%}
   .launchPad{bottom:calc(var(--bottom) + 3.5%)}
-  #drive button,.launchRow button{height:55px}
-  #coach,#speed{bottom:calc(var(--bottom) + 72px)}
+  .launchRow button{height:55px}
   #line{top:calc(var(--top) + 48px)}
   #station{top:calc(var(--top) + 65px)}
   #signal{top:calc(var(--top) + 131px)}
@@ -152,8 +146,7 @@ h1{position:absolute;top:calc(var(--top) + 8%);height:28%;width:100%;display:fle
   .gTop{width:54%}
   #station{top:var(--top);left:12%;scale:.8;transform-origin:left top;min-width:160px}
   #signal{top:calc(var(--top) + 60px);left:12%}
-  #drive{width:93%}
-  #coach,#speed{bottom:var(--bottom)}
+  #coach,#speed{bottom:calc(var(--bottom) + 18px)}
   .launchPad{width:300px;bottom:calc(var(--bottom) + 6px)}
   .routeName{display:none}
   h1{top:3%;height:28%}
